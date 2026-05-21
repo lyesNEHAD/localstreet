@@ -1,35 +1,52 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { Platform, StyleSheet } from 'react-native';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Glyph, urbanColors, urbanFonts } from '@/components/urban-canvas-ui';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
+        tabBarActiveTintColor: urbanColors.accent,
+        tabBarInactiveTintColor: urbanColors.gray400,
+        tabBarLabelStyle: styles.tabLabel,
+        tabBarStyle: styles.tabBar,
       }}>
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          tabBarIcon: ({ color, size }) => <Glyph name="dashboard" color={color} size={size} />,
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="my-artwork"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'My Artwork',
+          tabBarIcon: ({ color, size }) => <Glyph name="collections" color={color} size={size} />,
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tabBar: {
+    height: Platform.select({ ios: 84, default: 72 }),
+    paddingTop: 8,
+    paddingBottom: Platform.select({ ios: 24, default: 12 }),
+    borderTopWidth: 0,
+    backgroundColor: '#ffffff',
+    shadowColor: '#000000',
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: -8 },
+    elevation: 16,
+  },
+  tabLabel: {
+    fontFamily: urbanFonts.bodyBold,
+    fontSize: 12,
+  },
+});

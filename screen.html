@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UrbanCanvas – Tag Your World</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f5f0;
+    --accent: #c8ff00;
+    --pink: #ff3c78;
+    --purple: #8b5cf6;
+    --cyan: #00e5ff;
+    --gray-100: #f0f0ec;
+    --gray-200: #e0e0da;
+    --gray-400: #a0a09a;
+    --gray-600: #606060;
+    --card-bg: #ffffff;
+    --radius: 18px;
+    --phone-w: 375px;
+    --phone-h: 812px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(139,92,246,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(200,255,0,0.08) 0%, transparent 50%);
+  }
+
+  h1.site-title {
+    font-family: 'Permanent Marker', cursive;
+    color: var(--accent);
+    font-size: 2rem;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    text-shadow: 3px 3px 0 rgba(139,92,246,0.5);
+  }
+
+  .subtitle {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  /* Screens wrapper */
+  .screens-row {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .screen-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .screen-label {
+    font-family: 'Bebas Neue', sans-serif;
+    color: rgba(255,255,255,0.5);
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* Phone shell */
+  .phone {
+    width: var(--phone-w);
+    height: var(--phone-h);
+    background: var(--white);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 2px #333,
+      0 0 0 4px #222,
+      0 40px 80px rgba(0,0,0,0.6),
+      inset 0 0 0 1px rgba(255,255,255,0.1);
+    display: none;
+  }
+
+  .phone.active { display: block; }
+
+  /* Notch */
+  .notch {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 130px; height: 32px;
+    background: #0a0a0a;
+    border-radius: 0 0 20px 20px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .notch-cam {
+    width: 10px; height: 10px;
+    background: #1a1a1a;
+    border-radius: 50%;
+    border: 1.5px solid #333;
+  }
+
+  .status-bar {
+    height: 44px;
+    padding: 0 28px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--black);
+    position: relative;
+    z-index: 50;
+  }
+
+  .status-right {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    font-size: 11px;
+  }
+
+  /* =================== SCREEN 1: LOGIN =================== */
+  #screen-login .phone-content {
+    background: #0f0f1a;
+    height: calc(100% - 44px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #screen-login .bg-blob {
+    position: absolute;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(139,92,246,0.3) 0%, transparent 70%);
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+  }
+
+  #screen-login .logo-wrap {
+    width: 72px; height: 72px;
+    background: var(--accent);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 40px;
+    margin-bottom: 16px;
+    position: relative;
+    box-shadow: 0 0 30px rgba(200,255,0,0.4);
+  }
+
+  #screen-login .logo-wrap svg {
+    width: 38px; height: 38px;
+  }
+
+  .tag-title {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 2.2rem;
+    color: white;
+    letter-spacing: 1px;
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .tag-sub {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.45);
+    text-align: center;
+    margin-bottom: 36px;
+    letter-spacing: 0.5px;
+  }
+
+  .input-group {
+    width: 100%;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .input-group label {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .input-field {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 40px 12px 14px;
+    color: white;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-field:focus {
+    border-color: var(--accent);
+  }
+
+  .input-field::placeholder { color: rgba(255,255,255,0.25); }
+
+  .input-icon {
+    position: absolute;
+    right: 12px;
+    bottom: 13px;
+    opacity: 0.3;
+    font-size: 16px;
+  }
+
+  .forgot {
+    font-size: 0.75rem;
+    color: var(--accent);
+    cursor: pointer;
+    margin-bottom: 4px;
+    align-self: flex-end;
+  }
+
+  .row-forgot {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    margin-top: -6px;
+  }
+
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .remember input[type="checkbox"] {
+    width: 14px; height: 14px;
+    accent-color: var(--accent);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    letter-spacing: 0.5px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(200,255,0,0.35);
+  }
+
+  .login-footer {
+    margin-top: 28px;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+  }
+
+  .login-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* =================== SCREEN 2: SIGN UP =================== */
+  #screen-signup .phone-content {
+    background: var(--white);
+    height: calc(100% - 44px);
+    display: flex;
+    flex-direction: column;
+    padding: 0 24px;
+    overflow-y: auto;
+  }
+
+  #screen-signup .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: var(--gray-600);
+    cursor: pointer;
+    margin-bottom: 24px;
+    margin-top: 8px;
+  }
+
+  #screen-signup .brand-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  #screen-signup .brand-icon {
+    width: 44px; height: 44px;
+    background: var(--black);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  #screen-signup .brand-name {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 0.9rem;
+    color: var(--gray-600);
+    letter-spacing: 1px;
+  }
+
+  .signup-title {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 1.8rem;
+    color: var(--black);
+    text-align: center;
+    margin-bottom: 6px;
+    line-height: 1.1;
+  }
+
+  .signup-sub {
+    font-size: 0.8rem;
+    color: var(--gray-400);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .input-light {
+    width: 100%;
+    background: var(--gray-100);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 11px 14px 11px 40px;
+    color: var(--black);
+    font-size: 0.88rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-light:focus { border-color: var(--purple); }
+
+  .input-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .input-wrap .icon-left {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.35;
+    font-size: 15px;
+  }
+
+  .checkbox-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .checkbox-wrap input[type="checkbox"] {
+    margin-top: 2px;
+    accent-color: var(--purple);
+    width: 15px; height: 15px;
+    flex-shrink: 0;
+  }
+
+  .checkbox-wrap label {
+    font-size: 0.75rem;
+    color: var(--gray-600);
+    line-height: 1.4;
+  }
+
+  .checkbox-wrap a { color: var(--purple); text-decoration: none; }
+
+  .btn-dark {
+    width: 100%;
+    padding: 14px;
+    background: var(--black);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+    color: var(--gray-400);
+    font-size: 0.75rem;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-200);
+  }
+
+  .social-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .social-btn {
+    flex: 1;
+    padding: 11px;
+    background: var(--gray-100);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--black);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .signup-footer {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: var(--gray-400);
+  }
+
+  .signup-footer a { color: var(--purple); text-decoration: none; font-weight: 600; }
+
+  /* =================== SCREEN 3: HOME =================== */
+  #screen-home .phone-content {
+    background: #f8f8f5;
+    height: calc(100% - 44px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #screen-home .status-bar { color: var(--black); }
+
+  .home-nav {
+    padding: 0 18px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .discover-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    color: var(--black);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-icons { display: flex; gap: 12px; }
+  .nav-icons span { font-size: 18px; cursor: pointer; }
+
+  .search-bar {
+    margin: 0 18px 14px;
+    background: white;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px solid var(--gray-200);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .search-bar span { color: var(--gray-400); font-size: 14px; }
+  .search-bar p { color: var(--gray-400); font-size: 0.82rem; flex: 1; }
+
+  .home-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 70px;
+    scrollbar-width: none;
+  }
+
+  .home-scroll::-webkit-scrollbar { display: none; }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 18px;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 2.5px;
+    color: var(--black);
+  }
+
+  .view-all {
+    font-size: 0.72rem;
+    color: var(--purple);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* Featured cards */
+  .featured-scroll {
+    display: flex;
+    gap: 12px;
+    padding: 0 18px 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .featured-scroll::-webkit-scrollbar { display: none; }
+
+  .featured-card {
+    width: 170px;
+    height: 210px;
+    border-radius: 16px;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .featured-card .card-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  .featured-card .card-bg {
+    width: 100%; height: 100%;
+    position: absolute;
+    top: 0; left: 0;
+  }
+
+  .featured-card .tag-badge {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: var(--accent);
+    color: var(--black);
+    font-size: 0.62rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .featured-card .card-info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 12px 10px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.85));
+    color: white;
+  }
+
+  .card-art-name {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+    line-height: 1.1;
+  }
+
+  .card-artist {
+    font-size: 0.65rem;
+    opacity: 0.7;
+    margin-bottom: 6px;
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.65rem;
+    opacity: 0.8;
+  }
+
+  /* Quick actions */
+  .quick-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 18px 18px;
+    justify-content: center;
+  }
+
+  .qa-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .qa-icon {
+    width: 50px; height: 50px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .qa-label {
+    font-size: 0.67rem;
+    color: var(--gray-600);
+    font-weight: 500;
+  }
+
+  /* Nearby list */
+  .nearby-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 18px 10px;
+  }
+
+  .filter-btn {
+    font-size: 0.72rem;
+    color: var(--purple);
+    font-weight: 500;
+    cursor: pointer;
+    background: rgba(139,92,246,0.1);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .artwork-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .artwork-row:hover { background: rgba(0,0,0,0.02); }
+
+  .artwork-thumb {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .artwork-thumb-placeholder {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+
+  .artwork-info { flex: 1; }
+
+  .artwork-name {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--black);
+    margin-bottom: 2px;
+  }
+
+  .artwork-artist {
+    font-size: 0.72rem;
+    color: var(--gray-400);
+    margin-bottom: 4px;
+  }
+
+  .artwork-tags { display: flex; gap: 6px; }
+
+  .tag-pill {
+    font-size: 0.62rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .tag-mural { background: #e8f4ff; color: #0077cc; }
+  .tag-street { background: #fff0e8; color: #cc5500; }
+  .tag-graffiti { background: #f0e8ff; color: #7700cc; }
+
+  .artwork-dist {
+    font-size: 0.72rem;
+    color: var(--gray-400);
+    text-align: right;
+  }
+
+  .eye-icon {
+    font-size: 16px;
+    color: var(--gray-400);
+    cursor: pointer;
+  }
+
+  /* Community bar */
+  .community-bar {
+    margin: 6px 18px 10px;
+    background: white;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1.5px solid var(--gray-200);
+  }
+
+  .community-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .community-text { font-size: 0.75rem; }
+  .community-text strong { display: block; font-size: 0.82rem; }
+
+  .join-btn {
+    background: var(--black);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 70px;
+    background: white;
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: 10px;
+    z-index: 10;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 12px;
+    transition: background 0.15s;
+  }
+
+  .nav-item.active { background: rgba(139,92,246,0.08); }
+  .nav-item span:first-child { font-size: 20px; }
+
+  .nav-item .nav-label {
+    font-size: 0.6rem;
+    color: var(--gray-400);
+    font-weight: 500;
+  }
+
+  .nav-item.active .nav-label { color: var(--purple); }
+
+  /* =================== SCREEN 4: ARTWORK DETAIL =================== */
+  #screen-detail .phone-content {
+    background: #f8f8f5;
+    height: calc(100% - 44px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .detail-map {
+    width: 100%;
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    background: #d8e4d0;
+  }
+
+  .map-bg {
+    width: 100%; height: 100%;
+    background: 
+      linear-gradient(rgba(140,180,140,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140,180,140,0.3) 1px, transparent 1px),
+      linear-gradient(#c8d8c0, #d8e8d0);
+    background-size: 30px 30px, 30px 30px, 100% 100%;
+  }
+
+  .map-search {
+    position: absolute;
+    top: 10px; left: 10px; right: 50px;
+    background: white;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    font-size: 0.78rem;
+    color: var(--gray-400);
+  }
+
+  .map-search-btn {
+    position: absolute;
+    top: 8px; right: 10px;
+    width: 38px; height: 38px;
+    background: var(--cyan);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .map-pin {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .pin-icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+
+  .pin-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-top: 2px;
+  }
+
+  .map-pin-1 { top: 60px; left: 120px; }
+  .map-pin-2 { top: 90px; left: 200px; }
+
+  .artwork-preview-card {
+    position: absolute;
+    bottom: 10px;
+    left: 10px; right: 10px;
+    background: white;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+
+  .preview-img {
+    width: 50px; height: 50px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .preview-img-placeholder {
+    width: 50px; height: 50px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .preview-info { flex: 1; }
+
+  .preview-name {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 0.88rem;
+    color: var(--black);
+    margin-bottom: 2px;
+  }
+
+  .preview-artist {
+    font-size: 0.68rem;
+    color: var(--gray-400);
+    margin-bottom: 3px;
+  }
+
+  .preview-meta {
+    display: flex;
+    gap: 8px;
+    font-size: 0.65rem;
+    color: var(--gray-600);
+    align-items: center;
+  }
+
+  .preview-dist {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .btn-directions {
+    background: var(--pink);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Detail bottom panel */
+  .detail-panel {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: white;
+    border-radius: 20px 20px 0 0;
+    margin-top: -10px;
+    padding: 16px 18px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .detail-panel::-webkit-scrollbar { display: none; }
+
+  .panel-handle {
+    width: 36px; height: 4px;
+    background: var(--gray-200);
+    border-radius: 2px;
+    margin: 0 auto 14px;
+  }
+
+  .detail-art-title {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 1.6rem;
+    color: var(--black);
+    margin-bottom: 4px;
+  }
+
+  .detail-artist-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .artist-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: white;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .detail-artist-name {
+    font-size: 0.82rem;
+    color: var(--purple);
+    font-weight: 600;
+  }
+
+  .detail-dist {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--gray-400);
+  }
+
+  .action-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .action-btn {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--gray-100);
+    border: 1.5px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .action-btn:hover { background: var(--gray-200); }
+
+  .btn-nav-full {
+    flex: 1;
+    padding: 12px;
+    background: var(--pink);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .detail-stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-pill {
+    background: var(--gray-100);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--gray-600);
+    font-weight: 500;
+  }
+
+  .stat-pill span:first-child { font-size: 14px; }
+
+  /* Bottom nav detail */
+  .detail-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 65px;
+    background: white;
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: 8px;
+    z-index: 10;
+  }
+
+  /* =================== TABS =================== */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tab-btn {
+    padding: 8px 18px;
+    border-radius: 30px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--black);
+  }
+
+  /* Gradient card backgrounds */
+  .grad-1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+  .grad-2 { background: linear-gradient(135deg, #2d1b69 0%, #11998e 100%); }
+  .grad-3 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+  .grad-4 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+
+  /* Mobile responsive */
+  @media (max-width: 520px) {
+    :root { --phone-w: 340px; --phone-h: 720px; }
+    .screens-row { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<h1 class="site-title">UrbanCanvas</h1>
+<p class="subtitle">Tag Your World · Street Art App</p>
+
+<!-- Tab navigation -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showScreen('login', this)">Login</button>
+  <button class="tab-btn" onclick="showScreen('signup', this)">Sign Up</button>
+  <button class="tab-btn" onclick="showScreen('home', this)">Home</button>
+  <button class="tab-btn" onclick="showScreen('detail', this)">Artwork Detail</button>
+</div>
+
+<div class="screens-row">
+
+  <!-- ========== SCREEN 1: LOGIN ========== -->
+  <div id="screen-login" class="screen-block">
+    <div class="phone active">
+      <div class="notch"><div class="notch-cam"></div></div>
+      <div class="status-bar" style="color:white;">
+        <span>9:41</span>
+        <div class="status-right">
+          <span>●●●●</span><span>WiFi</span><span>🔋</span>
+        </div>
+      </div>
+      <div class="phone-content">
+        <div class="bg-blob"></div>
+
+        <div class="logo-wrap">
+          <svg viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 4 L34 32 L4 32 Z" fill="#0a0a0a" stroke="none"/>
+            <circle cx="19" cy="19" r="7" fill="none" stroke="#0a0a0a" stroke-width="2.5"/>
+            <line x1="19" y1="4" x2="19" y2="14" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="tag-title">TAG YOUR<br>WORLD</div>
+        <div class="tag-sub">Join the underground art revolution.</div>
+
+        <div class="input-group">
+          <label>Email Address</label>
+          <input class="input-field" type="email" placeholder="artist@streetart.com">
+          <span class="input-icon">✉</span>
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input class="input-field" type="password" placeholder="••••••••">
+          <span class="input-icon">👁</span>
+        </div>
+
+        <div class="row-forgot" style="width:100%;">
+          <div class="remember">
+            <input type="checkbox" id="rem"> <label for="rem">Remember me</label>
+          </div>
+          <span class="forgot">Forgot password?</span>
+        </div>
+
+        <button class="btn-primary" onclick="showScreen('home', document.querySelectorAll('.tab-btn')[2])">
+          Log In →
+        </button>
+
+        <div class="login-footer">
+          Don't have an account? <a onclick="showScreen('signup', document.querySelectorAll('.tab-btn')[1])">Sign up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 2: SIGN UP ========== -->
+  <div id="screen-signup" class="screen-block">
+    <div class="phone">
+      <div class="notch"><div class="notch-cam"></div></div>
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-right">
+          <span>●●●●</span><span>WiFi</span><span>🔋</span>
+        </div>
+      </div>
+      <div class="phone-content">
+        <div class="back-btn" onclick="showScreen('login', document.querySelectorAll('.tab-btn')[0])">
+          ← Back
+        </div>
+
+        <div class="brand-row">
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 38 38" fill="none">
+              <path d="M19 4 L34 32 L4 32 Z" fill="#c8ff00"/>
+              <circle cx="19" cy="19" r="7" fill="none" stroke="#c8ff00" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <span class="brand-name">LocalStreetArt</span>
+        </div>
+
+        <div class="signup-title">Join the<br>Culture</div>
+        <div class="signup-sub">Create an account to start exploring<br>the urban art scene around you.</div>
+
+        <div class="input-wrap">
+          <span class="icon-left">👤</span>
+          <input class="input-light" type="text" placeholder="Graffiti Guru">
+        </div>
+
+        <div class="input-wrap">
+          <span class="icon-left">✉</span>
+          <input class="input-light" type="email" placeholder="artist@streetart.com">
+        </div>
+
+        <div class="input-wrap">
+          <span class="icon-left">🔒</span>
+          <input class="input-light" type="password" placeholder="••••••••">
+          <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);opacity:0.3;font-size:15px;">👁</span>
+        </div>
+
+        <div class="checkbox-wrap">
+          <input type="checkbox" id="terms" checked>
+          <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+        </div>
+
+        <button class="btn-dark" onclick="showScreen('home', document.querySelectorAll('.tab-btn')[2])">
+          Create account →
+        </button>
+
+        <div class="divider">OR CONTINUE WITH</div>
+
+        <div class="social-row">
+          <button class="social-btn">🔵 Google</button>
+          <button class="social-btn">🍎 Apple</button>
+        </div>
+
+        <div class="signup-footer">
+          Already a member? <a onclick="showScreen('login', document.querySelectorAll('.tab-btn')[0])">Log in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 3: HOME ========== -->
+  <div id="screen-home" class="screen-block">
+    <div class="phone">
+      <div class="notch"><div class="notch-cam"></div></div>
+      <div class="status-bar">
+        <span style="font-weight:700;">9:41</span>
+        <div class="status-right">
+          <span>●●●●</span><span>📶</span><span>🔋</span>
+        </div>
+      </div>
+      <div class="phone-content">
+        <!-- Nav -->
+        <div class="home-nav">
+          <div class="discover-title">
+            <div style="width:22px;height:22px;background:var(--black);border-radius:7px;display:flex;align-items:center;justify-content:center;">
+              <svg width="12" height="12" viewBox="0 0 38 38" fill="none"><path d="M19 4 L34 32 L4 32 Z" fill="#c8ff00"/></svg>
+            </div>
+            Discover
+          </div>
+          <div class="nav-icons">
+            <span>🔍</span>
+            <span>🔔</span>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-bar">
+          <span>🔍</span>
+          <p>Find local pieces...</p>
+          <span style="color:var(--purple);font-size:18px;">⚏</span>
+        </div>
+
+        <div class="home-scroll">
+          <!-- Featured -->
+          <div class="section-header">
+            <div class="section-title">Featured</div>
+            <div class="view-all">View All</div>
+          </div>
+
+          <div class="featured-scroll">
+            <!-- Card 1 -->
+            <div class="featured-card" onclick="showScreen('detail', document.querySelectorAll('.tab-btn')[3])">
+              <div class="card-bg grad-1"></div>
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0.6;">
+                <div style="font-size:60px;">🌀</div>
+              </div>
+              <div class="tag-badge">Vibrant</div>
+              <div class="card-info">
+                <div class="card-art-name">Neon Ghost</div>
+                <div class="card-artist">⚡ Zappa_Art</div>
+                <div class="card-meta">
+                  <span>📍 SOHO, NYC</span>
+                  <span>⭐ 4.9</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="featured-card">
+              <div class="card-bg grad-3"></div>
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0.5;">
+                <div style="font-size:60px;">🦋</div>
+              </div>
+              <div class="tag-badge" style="background:var(--pink);color:white;">New</div>
+              <div class="card-info">
+                <div class="card-art-name">Rising</div>
+                <div class="card-artist">⚡ Ruen_Art</div>
+                <div class="card-meta">
+                  <span>📍 Bushwick</span>
+                  <span>$ 320</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="featured-card">
+              <div class="card-bg grad-2"></div>
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0.5;">
+                <div style="font-size:60px;">🌊</div>
+              </div>
+              <div class="tag-badge" style="background:var(--cyan);color:var(--black);">Trending</div>
+              <div class="card-info">
+                <div class="card-art-name">Aqua Soul</div>
+                <div class="card-artist">⚡ BlueMuse</div>
+                <div class="card-meta">
+                  <span>📍 BK, NYC</span>
+                  <span>⭐ 4.7</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick actions -->
+          <div class="quick-actions">
+            <div class="qa-btn">
+              <div class="qa-icon" style="background:#f0ebff;">🗺️</div>
+              <span class="qa-label">Explore</span>
+            </div>
+            <div class="qa-btn">
+              <div class="qa-icon" style="background:#ffe8f0;">🎨</div>
+              <span class="qa-label">Contribute</span>
+            </div>
+            <div class="qa-btn">
+              <div class="qa-icon" style="background:#ffebf0;">❤️</div>
+              <span class="qa-label">Saved</span>
+            </div>
+            <div class="qa-btn">
+              <div class="qa-icon" style="background:#e8f0ff;">👤</div>
+              <span class="qa-label">Studio</span>
+            </div>
+          </div>
+
+          <!-- Nearby -->
+          <div class="nearby-header">
+            <div class="section-title">On the Block</div>
+            <div class="filter-btn">Filter</div>
+          </div>
+
+          <div class="artwork-row" onclick="showScreen('detail', document.querySelectorAll('.tab-btn')[3])">
+            <div class="artwork-thumb-placeholder grad-1" style="border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;">🏙️</div>
+            <div class="artwork-info">
+              <div class="artwork-name">Concrete Jungle</div>
+              <div class="artwork-artist">by Urban_X</div>
+              <div class="artwork-tags">
+                <span class="tag-pill tag-graffiti">Graffiti</span>
+              </div>
+            </div>
+            <div>
+              <div class="artwork-dist">0.2 mi</div>
+              <div class="eye-icon">👁</div>
+            </div>
+          </div>
+
+          <div class="artwork-row">
+            <div class="artwork-thumb-placeholder grad-3" style="border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;">☀️</div>
+            <div class="artwork-info">
+              <div class="artwork-name">Golden Hour</div>
+              <div class="artwork-artist">by Mural_Master</div>
+              <div class="artwork-tags">
+                <span class="tag-pill tag-mural">Mural</span>
+              </div>
+            </div>
+            <div>
+              <div class="artwork-dist">1.3 mi</div>
+              <div class="eye-icon">👁</div>
+            </div>
+          </div>
+
+          <div class="artwork-row">
+            <div class="artwork-thumb-placeholder grad-4" style="border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;">🌿</div>
+            <div class="artwork-info">
+              <div class="artwork-name">Wildcard</div>
+              <div class="artwork-artist">by Naturalist</div>
+              <div class="artwork-tags">
+                <span class="tag-pill tag-street">Street Art</span>
+              </div>
+            </div>
+            <div>
+              <div class="artwork-dist">5.9 mi</div>
+              <div class="eye-icon">👁</div>
+            </div>
+          </div>
+
+          <!-- Community bar -->
+          <div class="community-bar">
+            <div class="community-left">
+              <span style="font-size:20px;">📍</span>
+              <div class="community-text">
+                <span style="font-size:0.7rem;color:var(--gray-400);">Nearby Artists Online</span>
+                <strong>12 Local Creators</strong>
+              </div>
+            </div>
+            <button class="join-btn">JOIN CHAT</button>
+          </div>
+
+        </div><!-- end scroll -->
+
+        <!-- Bottom nav -->
+        <div class="bottom-nav">
+          <div class="nav-item active">
+            <span>🏠</span>
+            <span class="nav-label">Home</span>
+          </div>
+          <div class="nav-item">
+            <span>🗺️</span>
+            <span class="nav-label">Map</span>
+          </div>
+          <div class="nav-item">
+            <span>➕</span>
+            <span class="nav-label">Add</span>
+          </div>
+          <div class="nav-item">
+            <span>❤️</span>
+            <span class="nav-label">Saved</span>
+          </div>
+          <div class="nav-item">
+            <span>👤</span>
+            <span class="nav-label">Profile</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 4: ARTWORK DETAIL (MAP VIEW) ========== -->
+  <div id="screen-detail" class="screen-block">
+    <div class="phone">
+      <div class="notch"><div class="notch-cam"></div></div>
+      <div class="status-bar">
+        <span style="font-weight:700;">9:41</span>
+        <div class="status-right">
+          <span>●●●●</span><span>📶</span><span>🔋</span>
+        </div>
+      </div>
+      <div class="phone-content" style="position:relative;">
+
+        <!-- Map area -->
+        <div class="detail-map">
+          <div class="map-bg"></div>
+
+          <!-- Roads -->
+          <svg style="position:absolute;inset:0;width:100%;height:100%;" xmlns="http://www.w3.org/2000/svg">
+            <line x1="0" y1="80" x2="375" y2="80" stroke="white" stroke-width="8" opacity="0.7"/>
+            <line x1="0" y1="150" x2="375" y2="150" stroke="white" stroke-width="5" opacity="0.5"/>
+            <line x1="80" y1="0" x2="80" y2="220" stroke="white" stroke-width="6" opacity="0.6"/>
+            <line x1="200" y1="0" x2="200" y2="220" stroke="white" stroke-width="5" opacity="0.5"/>
+            <line x1="310" y1="0" x2="310" y2="220" stroke="white" stroke-width="4" opacity="0.4"/>
+          </svg>
+
+          <!-- Search overlay -->
+          <div class="map-search">
+            <span>🔍</span>
+            <span>Chercher un spot...</span>
+          </div>
+          <div class="map-search-btn">🗺️</div>
+
+          <!-- Pins -->
+          <div class="map-pin map-pin-1">
+            <div class="pin-icon" style="background:var(--accent);">🎨</div>
+            <div class="pin-dot" style="background:var(--accent);"></div>
+          </div>
+          <div class="map-pin map-pin-2">
+            <div class="pin-icon" style="background:var(--purple);">✏️</div>
+            <div class="pin-dot" style="background:var(--purple);"></div>
+          </div>
+          <div class="map-pin" style="top:40px;left:260px;">
+            <div class="pin-icon" style="background:var(--pink);">🌀</div>
+            <div class="pin-dot" style="background:var(--pink);"></div>
+          </div>
+
+          <!-- Preview card -->
+          <div class="artwork-preview-card" onclick="showScreen('detail', document.querySelectorAll('.tab-btn')[3])">
+            <div class="preview-img-placeholder grad-1" style="border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;">🌀</div>
+            <div class="preview-info">
+              <div class="preview-name">Neon Ghost</div>
+              <div class="preview-artist">par VandalX · 350m</div>
+              <div class="preview-meta">
+                <div class="preview-dist">📍 <span>0.35 km</span></div>
+                <span style="color:var(--gray-200);">|</span>
+                <span>⭐ 4.9</span>
+              </div>
+            </div>
+            <button class="btn-directions">🧭 Itinéraire</button>
+          </div>
+        </div>
+
+        <!-- Detail panel -->
+        <div class="detail-panel">
+          <div class="panel-handle"></div>
+
+          <div class="detail-art-title">Neon Ghost</div>
+
+          <div class="detail-artist-row">
+            <div class="artist-avatar">V</div>
+            <span class="detail-artist-name">@VandalX</span>
+            <span class="detail-dist">📍 350m</span>
+          </div>
+
+          <!-- Actions -->
+          <div class="action-row">
+            <div class="action-btn">❤️</div>
+            <div class="action-btn">📤</div>
+            <button class="btn-nav-full">🧭 Itinéraire</button>
+          </div>
+
+          <!-- Stats -->
+          <div class="detail-stats">
+            <div class="stat-pill"><span>👁</span> 1.4k vues</div>
+            <div class="stat-pill"><span>❤️</span> 342 likes</div>
+            <div class="stat-pill"><span>📅</span> 2024</div>
+          </div>
+
+          <div style="font-size:0.8rem;color:var(--gray-600);line-height:1.6;margin-bottom:14px;">
+            Une fresque magistrale de 12m² réalisée à la bombe, mêlant néon et ombres urbaines. Inspirée par les fantômes de la culture underground new-yorkaise.
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <span class="tag-pill tag-graffiti" style="font-size:0.72rem;padding:4px 10px;">Graffiti</span>
+            <span class="tag-pill tag-street" style="font-size:0.72rem;padding:4px 10px;">Street Art</span>
+            <span class="tag-pill" style="background:#fff8e1;color:#cc8800;font-size:0.72rem;padding:4px 10px;">Spray</span>
+          </div>
+
+        </div>
+
+        <!-- Bottom nav -->
+        <div class="detail-nav">
+          <div class="nav-item active" onclick="showScreen('detail', document.querySelectorAll('.tab-btn')[3])">
+            <span>🗺️</span>
+            <span class="nav-label">Discovery</span>
+          </div>
+          <div class="nav-item">
+            <span>⚡</span>
+            <span class="nav-label">Discover</span>
+          </div>
+          <div class="nav-item">
+            <span>📷</span>
+            <span class="nav-label">Capture</span>
+          </div>
+          <div class="nav-item">
+            <span>👤</span>
+            <span class="nav-label">Profile</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- end screens row -->
+
+<script>
+  function showScreen(name, tabEl) {
+    // Hide all phones
+    document.querySelectorAll('.phone').forEach(p => p.classList.remove('active'));
+    
+    // Deactivate all tabs
+    document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+    
+    // Show selected
+    const screen = document.getElementById('screen-' + name);
+    if (screen) {
+      screen.querySelector('.phone').classList.add('active');
+    }
+
+    if (tabEl) tabEl.classList.add('active');
+  }
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    const tabs = document.querySelectorAll('.tab-btn');
+    const screens = ['login', 'signup', 'home', 'detail'];
+    if (e.key >= '1' && e.key <= '4') {
+      const i = parseInt(e.key) - 1;
+      showScreen(screens[i], tabs[i]);
+    }
+  });
+</script>
+
+</body>
+</html>

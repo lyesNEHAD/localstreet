@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "772631636765",
+    "project_id": "expolyes",
+    "storage_bucket": "expolyes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:772631636765:android:ddd54fdd7e548b4ae8cff4",
+        "android_client_info": {
+          "package_name": "com.lyes.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAukgphH0OjqrG1VMYA78EECwBx9slCTuY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
