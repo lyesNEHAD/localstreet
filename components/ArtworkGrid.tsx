@@ -7,20 +7,20 @@ import { urbanColors } from './urban-canvas-ui';
 
 export function ArtworkGrid({
   artworks,
+  currentUserId,
   refreshing,
   onRefresh,
   onLike,
-  onDetails,
   onEdit,
   onDelete,
   ListHeaderComponent,
   ListEmptyComponent,
 }: {
   artworks: Artwork[];
+  currentUserId?: string;
   refreshing?: boolean;
   onRefresh?: () => void;
   onLike?: (artwork: Artwork) => void;
-  onDetails?: (artwork: Artwork) => void;
   onEdit?: (artwork: Artwork) => void;
   onDelete?: (artwork: Artwork) => void;
   ListHeaderComponent?: ReactElement;
@@ -33,8 +33,8 @@ export function ArtworkGrid({
       renderItem={({ item }) => (
         <ArtworkCard
           artwork={item}
+          currentUserId={currentUserId}
           onLike={onLike}
-          onDetails={onDetails}
           onEdit={onEdit}
           onDelete={onDelete}
         />

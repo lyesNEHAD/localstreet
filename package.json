@@ -11,7 +11,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
-    "security:audit": "npm audit --audit-level=high"
+    "security:audit": "npm audit --audit-level=high",
+    "firebase:deploy:storage": "npx firebase-tools deploy --only storage --project fondryandme-853f4"
   },
   "dependencies": {
     "@expo-google-fonts/permanent-marker": "^0.4.0",

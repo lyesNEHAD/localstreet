@@ -15,7 +15,6 @@ import {
   updateArtwork,
 } from '@/services/artworks-service';
 import {
-  getAuthUser,
   observeAuthState,
   signOut,
   type AuthUser,
@@ -34,18 +33,16 @@ export default function MyArtworkScreen() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const unsubscribeAuth = observeAuthState((nextUser) => setUser(nextUser));
+    const unsubscribeAuth = observeAuthState((nextUser) => {
+      setUser(nextUser);
 
-    const initAuth = async () => {
-      try {
-        await getAuthUser();
-      } catch {
-        setError('Authentication failed. Please check Firebase settings.');
+      if (nextUser) {
+        setIsLoading(true);
+      } else {
+        setArtworks([]);
         setIsLoading(false);
       }
-    };
-
-    initAuth();
+    });
 
     return unsubscribeAuth;
   }, []);
@@ -115,8 +112,10 @@ export default function MyArtworkScreen() {
       setIsFormVisible(false);
       setEditingArtwork(undefined);
       setUploadProgress(0);
-    } catch {
-      Alert.alert('Upload failed', 'Please check Firebase Storage and try again.');
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Please check Firebase Storage and try again.';
+      Alert.alert('Upload failed', message);
     } finally {
       setIsSubmitting(false);
     }
@@ -131,8 +130,10 @@ export default function MyArtworkScreen() {
         onPress: async () => {
           try {
             await deleteArtwork(artwork);
-          } catch {
-            Alert.alert('Delete failed', 'Please check your connection and try again.');
+          } catch (error) {
+            const message =
+              error instanceof Error ? error.message : 'Please check your connection and try again.';
+            Alert.alert('Delete failed', message);
           }
         },
       },
@@ -184,6 +185,7 @@ export default function MyArtworkScreen() {
       ) : (
         <ArtworkGrid
           artworks={artworks}
+          currentUserId={user?.uid}
           onEdit={(artwork) => {
             setEditingArtwork(artwork);
             setIsFormVisible(true);

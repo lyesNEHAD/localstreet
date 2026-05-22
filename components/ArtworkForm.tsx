@@ -1,26 +1,23 @@
 import * as Location from 'expo-location';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import type { ComponentProps } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 
 import { UploadButton } from './UploadButton';
 import { Glyph, PrimaryButton, urbanColors, urbanFonts } from './urban-canvas-ui';
 import type { Artwork, ArtworkDraft, ArtworkFormErrors, ArtworkFormValues } from '@/types/artwork';
-import { validateArtworkForm, hasArtworkFormErrors, sanitizeText } from '@/utils/artwork-form';
+import { hasArtworkFormErrors, validateArtworkForm } from '@/utils/artwork-form';
 
 const initialValues: ArtworkFormValues = {
   imageUri: '',
-  title: '',
 };
 
 export function ArtworkForm({
@@ -38,26 +35,15 @@ export function ArtworkForm({
 }) {
   const [currentLocation, setCurrentLocation] = useState<ArtworkDraft['location'] | null>(null);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
-
-  const defaultValues = useMemo<ArtworkFormValues>(
-    () =>
-      initialArtwork
-        ? {
-            imageUri: '',
-            title: initialArtwork.title,
-          }
-        : initialValues,
-    [initialArtwork],
-  );
-  const [values, setValues] = useState<ArtworkFormValues>(defaultValues);
+  const [values, setValues] = useState<ArtworkFormValues>(initialValues);
   const [errors, setErrors] = useState<ArtworkFormErrors>({});
 
   const imagePreview = values.imageUri || initialArtwork?.imageUrl;
 
   useEffect(() => {
-    setValues(defaultValues);
+    setValues(initialValues);
     setErrors({});
-  }, [defaultValues]);
+  }, [initialArtwork]);
 
   useEffect(() => {
     let canceled = false;
@@ -193,7 +179,6 @@ export function ArtworkForm({
 
     await onSubmit({
       imageUri: values.imageUri,
-      title: sanitizeText(values.title),
       location: currentLocation,
     });
   };
@@ -227,15 +212,6 @@ export function ArtworkForm({
           <UploadButton label="Camera" icon="photo-camera" onPress={() => pickImage('camera')} />
           <UploadButton label="Gallery" icon="photo-library" onPress={() => pickImage('library')} />
         </View>
-
-        <FormInput
-          label="Artwork title"
-          value={values.title}
-          error={errors.title}
-          onChangeText={(value) => updateValue('title', value)}
-          placeholder="Neon Alley"
-          testID="artwork-title"
-        />
 
         {isGettingLocation ? (
           <View style={styles.locationRow}>
@@ -273,29 +249,6 @@ export function ArtworkForm({
           icon="cloud-upload"
         />
       </ScrollView>
-    </View>
-  );
-}
-
-function FormInput({
-  label,
-  error,
-  minHeight,
-  ...inputProps
-}: {
-  label: string;
-  error?: string;
-  minHeight?: number;
-} & ComponentProps<typeof TextInput>) {
-  return (
-    <View style={styles.inputBlock}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput
-        placeholderTextColor={urbanColors.gray400}
-        style={[styles.input, minHeight ? { minHeight, textAlignVertical: 'top' } : null]}
-        {...inputProps}
-      />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
 }
@@ -356,26 +309,6 @@ const styles = StyleSheet.create({
   uploadRow: {
     flexDirection: 'row',
     gap: 12,
-  },
-  inputBlock: {
-    gap: 7,
-  },
-  label: {
-    color: urbanColors.black,
-    fontFamily: urbanFonts.bodyBold,
-    fontSize: 13,
-  },
-  input: {
-    minHeight: 50,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: urbanColors.gray200,
-    backgroundColor: '#ffffff',
-    color: urbanColors.black,
-    fontFamily: urbanFonts.body,
-    fontSize: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
   },
   error: {
     color: urbanColors.accent,

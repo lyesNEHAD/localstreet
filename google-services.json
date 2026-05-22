@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "772631636765",
-    "project_id": "expolyes",
-    "storage_bucket": "expolyes.firebasestorage.app"
+    "project_number": "572408026808",
+    "project_id": "fondryandme-853f4",
+    "storage_bucket": "fondryandme-853f4.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:772631636765:android:ddd54fdd7e548b4ae8cff4",
+        "mobilesdk_app_id": "1:572408026808:web:84ffa85d2927e1d21d864d",
         "android_client_info": {
           "package_name": "com.lyes.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAukgphH0OjqrG1VMYA78EECwBx9slCTuY"
+          "current_key": "AIzaSyDlgQC2upJhDy_H0IWMcTkculHuA8xtf7Q"
         }
       ],
       "services": {

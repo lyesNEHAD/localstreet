@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Artwork } from '@/types/artwork';
 import { formatArtworkDate } from '@/utils/artwork-form';
@@ -7,45 +7,66 @@ import { Glyph, urbanColors, urbanFonts } from './urban-canvas-ui';
 
 export function ArtworkCard({
   artwork,
+  currentUserId,
   onLike,
-  onDetails,
   onEdit,
   onDelete,
   compact = false,
 }: {
   artwork: Artwork;
+  currentUserId?: string;
   onLike?: (artwork: Artwork) => void;
-  onDetails?: (artwork: Artwork) => void;
   onEdit?: (artwork: Artwork) => void;
   onDelete?: (artwork: Artwork) => void;
   compact?: boolean;
 }) {
   const createdAt = artwork.createdAt instanceof Date ? artwork.createdAt : artwork.createdAt.toDate();
-  const locationText = artwork.location.city || `${artwork.location.latitude.toFixed(2)}, ${artwork.location.longitude.toFixed(2)}`;
+  const hasLiked = Boolean(currentUserId && artwork.likedBy.includes(currentUserId));
+
+  const openMap = async () => {
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${artwork.location.latitude},${artwork.location.longitude}`;
+
+    try {
+      const supported = await Linking.canOpenURL(mapsUrl);
+      if (!supported) {
+        Alert.alert('Map unavailable', 'No map application is available on this device.');
+        return;
+      }
+
+      await Linking.openURL(mapsUrl);
+    } catch {
+      Alert.alert('Map unavailable', 'Unable to open the map right now.');
+    }
+  };
 
   return (
     <View style={[styles.card, compact && styles.compactCard]} testID="artwork-card">
-      <Image
-        source={{ uri: artwork.imageUrl }}
-        style={[styles.image, compact && styles.compactImage]}
-        contentFit="cover"
-        transition={180}
-      />
+      <View style={styles.imageFrame}>
+        <Image
+          source={{ uri: artwork.imageUrl }}
+          style={[styles.image, compact && styles.compactImage]}
+          contentFit="cover"
+          transition={180}
+        />
+        <View style={styles.usernameBadge}>
+          <Text style={styles.usernameText} numberOfLines={1}>
+            @{artwork.username}
+          </Text>
+        </View>
+        <Pressable onPress={openMap} style={styles.mapButton} accessibilityRole="button">
+          <Glyph name="map" color="#ffffff" size={18} />
+        </Pressable>
+      </View>
       <View style={styles.content}>
         <View style={styles.titleRow}>
-          <View style={styles.titleBlock}>
-            <Text style={styles.title} numberOfLines={1}>
-              {artwork.title}
-            </Text>
-            <Text style={styles.meta} numberOfLines={1}>
-              {locationText}
-            </Text>
-          </View>
+          <Text style={styles.meta} numberOfLines={1}>
+            @{artwork.username}
+          </Text>
           <Pressable
             accessibilityRole="button"
             onPress={() => onLike?.(artwork)}
-            style={({ pressed }) => [styles.likeButton, pressed && styles.pressed]}>
-            <Glyph name="favorite" color={urbanColors.accent} size={20} />
+            style={({ pressed }) => [styles.likeButton, hasLiked && styles.likeButtonActive, pressed && styles.pressed]}>
+            <Glyph name={hasLiked ? 'favorite' : 'favorite-border'} color={urbanColors.accent} size={20} />
           </Pressable>
         </View>
 
@@ -60,11 +81,6 @@ export function ArtworkCard({
         </View>
 
         <View style={styles.actions}>
-          {onDetails ? (
-            <Pressable onPress={() => onDetails(artwork)} style={styles.secondaryAction}>
-              <Text style={styles.secondaryActionText}>View details</Text>
-            </Pressable>
-          ) : null}
           {onEdit ? (
             <Pressable onPress={() => onEdit(artwork)} style={styles.secondaryAction}>
               <Text style={styles.secondaryActionText}>Edit</Text>
@@ -96,6 +112,9 @@ const styles = StyleSheet.create({
   compactCard: {
     marginHorizontal: 0,
   },
+  imageFrame: {
+    position: 'relative',
+  },
   image: {
     width: '100%',
     height: 260,
@@ -109,23 +128,41 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 12,
   },
-  titleBlock: {
-    flex: 1,
+  usernameBadge: {
+    position: 'absolute',
+    left: 16,
+    bottom: 16,
+    maxWidth: '78%',
+    borderRadius: 999,
+    backgroundColor: 'rgba(10, 10, 10, 0.72)',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
-  title: {
-    color: urbanColors.black,
-    fontFamily: urbanFonts.marker,
-    fontSize: 22,
-    lineHeight: 27,
-  },
-  meta: {
-    color: urbanColors.gray600,
+  usernameText: {
+    color: '#ffffff',
     fontFamily: urbanFonts.bodyBold,
     fontSize: 13,
-    marginTop: 2,
+  },
+  mapButton: {
+    position: 'absolute',
+    right: 14,
+    top: 14,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(10, 10, 10, 0.62)',
+  },
+  meta: {
+    flex: 1,
+    color: urbanColors.black,
+    fontFamily: urbanFonts.marker,
+    fontSize: 20,
+    lineHeight: 24,
   },
   likeButton: {
     width: 42,
@@ -134,6 +171,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#fff0f6',
+  },
+  likeButtonActive: {
+    backgroundColor: '#ffd6e8',
   },
   footer: {
     marginTop: 14,

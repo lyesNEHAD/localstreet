@@ -7,14 +7,21 @@ import { EmptyState } from '@/components/EmptyState';
 import { Header } from '@/components/Header';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { observeArtworks, likeArtwork } from '@/services/artworks-service';
+import { observeAuthState, type AuthUser } from '@/services/firebases-auth';
 import type { Artwork } from '@/types/artwork';
 import { urbanColors, urbanFonts } from '@/components/urban-canvas-ui';
 
 export default function HomeScreen() {
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const unsubscribe = observeAuthState((nextUser) => setUser(nextUser));
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const unsubscribe = observeArtworks({
@@ -40,8 +47,13 @@ export default function HomeScreen() {
   };
 
   const handleLike = async (artwork: Artwork) => {
+    if (!user) {
+      Alert.alert('Authentication required', 'Please sign in before liking artworks.');
+      return;
+    }
+
     try {
-      await likeArtwork(artwork.id);
+      await likeArtwork(artwork.id, user.uid);
     } catch {
       Alert.alert('Unable to like artwork', 'Please check your connection and try again.');
     }
@@ -64,12 +76,10 @@ export default function HomeScreen() {
       ) : (
         <ArtworkGrid
           artworks={artworks}
+          currentUserId={user?.uid}
           refreshing={isRefreshing}
           onRefresh={refreshFeed}
           onLike={handleLike}
-          onDetails={(artwork) =>
-            Alert.alert(artwork.title, `Location: ${artwork.location.city || `${artwork.location.latitude}, ${artwork.location.longitude}`}`)
-          }
           ListHeaderComponent={header}
           ListEmptyComponent={
             <EmptyState

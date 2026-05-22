@@ -16,18 +16,9 @@ export function formatArtworkDate(value: Date): string {
 
 export function validateArtworkForm(values: ArtworkFormValues): ArtworkFormErrors {
   const errors: ArtworkFormErrors = {};
-  const title = sanitizeText(values.title);
 
   if (!values.imageUri) {
     errors.imageUri = 'Select or capture an artwork photo.';
-  }
-
-  if (!title) {
-    errors.title = 'Title is required.';
-  } else if (title.length < 3) {
-    errors.title = 'Title must contain at least 3 characters.';
-  } else if (title.length > 80) {
-    errors.title = 'Title must stay under 80 characters.';
   }
 
   return errors;

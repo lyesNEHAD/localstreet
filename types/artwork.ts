@@ -9,23 +9,22 @@ export type ArtworkLocation = {
 export type Artwork = {
   id: string;
   imageUrl: string;
-  title: string;
+  username: string;
   createdAt: Timestamp | Date;
   userId: string;
   likes: number;
+  likedBy: string[];
   views?: number;
   location: ArtworkLocation;
 };
 
 export type ArtworkFormValues = {
   imageUri: string;
-  title: string;
 };
 
 export type ArtworkFormErrors = Partial<Record<keyof ArtworkFormValues | 'location', string>>;
 
 export type ArtworkDraft = {
   imageUri: string;
-  title: string;
   location: ArtworkLocation;
 };

@@ -6,10 +6,11 @@ import type { Artwork } from '@/types/artwork';
 const artwork: Artwork = {
   id: 'artwork-1',
   imageUrl: 'https://example.com/wall.jpg',
-  title: 'Neon Alley',
+  username: 'berlinwalls',
   createdAt: new Date('2026-05-01T12:00:00.000Z'),
   userId: 'user-1',
   likes: 12,
+  likedBy: ['user-1'],
   views: 42,
   location: {
     latitude: 52.52,
@@ -20,10 +21,9 @@ const artwork: Artwork = {
 
 describe('ArtworkCard', () => {
   it('renders artwork content', () => {
-    const { getByText } = render(<ArtworkCard artwork={artwork} />);
+    const { getAllByText } = render(<ArtworkCard artwork={artwork} />);
 
-    expect(getByText('Neon Alley')).toBeTruthy();
-    expect(getByText('Berlin')).toBeTruthy();
+    expect(getAllByText('@berlinwalls').length).toBeGreaterThan(0);
   });
 
   it('calls management actions', () => {
